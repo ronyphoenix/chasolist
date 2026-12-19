@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Часолист</title>
+<meta name="description" content="Твой собственный часолист: выбери оформление, общайся с друзьями и участвуй в фандомных событиях. Пока в процессе разработки — не пропусти новые функции!">
+<meta name="author" content="Рони Феникс (@chasotrep)">
+<meta name="theme-color" content="#170d22">
+<!-- пока сайт не готов к запуску — не показываться в поисковиках (решение Рони, 2 декабря); убрать при запуске -->
+<meta name="robots" content="noindex, nofollow">
+<!-- превью ссылки в Телеграме и соцсетях. Картинке нужен полный адрес: при сборке с SITE_URL
+     (например, SITE_URL=https://…/ npm run build) build.mjs допишет его сам -->
+<meta property="og:url" content="https://ronyphoenix.github.io/chasolist/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Часолист">
+<meta property="og:description" content="Твой собственный часолист: выбери оформление, общайся с друзьями и участвуй в фандомных событиях. Пока в процессе разработки — не пропусти новые функции!">
+<meta property="og:image" content="https://ronyphoenix.github.io/chasolist/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Фиолетовая книга-часолист со звёздной картой и часами на обложке и бронзовая стрела с циферблатом и лентами">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='3' width='22' height='26' rx='2' fill='%238e1b26'/%3E%3Ccircle cx='16' cy='16' r='6.5' fill='%23f3ead6' stroke='%23d9b25c' stroke-width='1.6'/%3E%3Cpath d='M16 16V10.5' stroke='%232b1d2f' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Kurale&display=swap">
+</head>
+<body>
+<div id="root"></div>
+<style>
+#dver{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:24px;
+  background:radial-gradient(120% 80% at 50% 38%,#3b1d57 0%,#261433 45%,#170d22 100%);color:#ecdfc4;
+  font-family:'EB Garamond',Georgia,'Times New Roman',serif;transition:opacity .7s ease}
+#dver.is-gone{opacity:0;pointer-events:none}
+#dver,#dver *{box-sizing:border-box}
+#dver form{display:flex;flex-direction:column;align-items:center;gap:18px;width:min(320px,100%);text-align:center}
+#dver svg{width:76px;height:76px;filter:drop-shadow(0 0 14px rgba(217,178,92,.35))}
+#dver h1{margin:0;font:700 clamp(34px,9vw,46px)/1 'Cormorant SC',Georgia,serif;letter-spacing:.06em;color:#d9b25c}
+#dver .fields{display:flex;flex-direction:column;gap:12px;width:100%;transition:opacity .4s ease}
+#dver.is-waiting .fields{opacity:0;pointer-events:none}
+#dver input{width:100%;padding:11px 14px;border:1px solid rgba(217,178,92,.45);border-radius:12px;background:rgba(23,13,34,.55);
+  color:#efe3c6;font:400 18px/1.3 'EB Garamond',Georgia,serif;text-align:center;outline:none}
+#dver input::placeholder{color:#ab97bd}
+#dver input:focus{border-color:#d9b25c;box-shadow:0 0 0 3px rgba(217,178,92,.18)}
+#dver button{padding:10px 18px;border:1px solid #d9b25c;border-radius:12px;background:linear-gradient(#e6c477,#b98d3e);
+  color:#261433;font:400 18px/1.2 'Kurale',Georgia,serif;cursor:pointer}
+#dver button:disabled{opacity:.6;cursor:default}
+#dver .miss{min-height:1.3em;margin:0;color:#e9a0a6;font-size:16px}
+#dver.is-miss input{animation:dver-shake .4s ease}
+@keyframes dver-shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){#dver,#dver .fields{transition:none}#dver.is-miss input{animation:none}}
+</style>
+<div id="dver">
+<form autocomplete="off">
+<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="35" fill="none" stroke="#d9b25c" stroke-width="2"/><circle cx="40" cy="40" r="29.5" fill="none" stroke="#d9b25c" stroke-width=".8" stroke-dasharray="1.2 3.4"/><path d="M40 22a8 8 0 0 0-4.2 14.8L33 57h14l-2.8-20.2A8 8 0 0 0 40 22z" fill="#d9b25c"/></svg>
+<h1>Часолист</h1>
+<div class="fields">
+<input name="kluch" type="text" placeholder="Ключ" aria-label="Ключ" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+<button type="submit">Открыть</button>
+<p class="miss" role="status"></p>
+</div>
+</form>
+</div>
+<script>
+(function () {
+  var L = {"salt":"tK7GgRLakVVQPolmxbTuHQ==","n":250000,"v":"faa71c26","doors":[{"iv":"eCtYBBcAPwSSQHSh","k":"c3CJU7PJHN7RhDLaiXzVP+n2KwZ/jcWqsd79WCFNVHYSZ+OD+2FGdSN3sOWwMN1O4Ja4iVeQ2OU="}]};
+  var STORE = 'chasolist.dver';
+  var door = document.getElementById('dver');
+  var form = door.querySelector('form');
+  var input = form.querySelector('input');
+  var button = form.querySelector('button');
+  var miss = form.querySelector('.miss');
+  var subtle = window.crypto && window.crypto.subtle;
+
+  function bytes(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
+  function norm(w) { return String(w || '').toLowerCase().replace(/ё/g, 'е').replace(/[^\p{L}\p{N}]+/gu, ''); }
+  function remember(w) { try { if (w) localStorage.setItem(STORE, w); else localStorage.removeItem(STORE); } catch (e) {} }
+  function stored() { try { return localStorage.getItem(STORE) || ''; } catch (e) { return ''; } }
+
+  async function bookKey(word) {
+    var base = await subtle.importKey('raw', new TextEncoder().encode(norm(word)), 'PBKDF2', false, ['deriveKey']);
+    var kek = await subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes(L.salt), iterations: L.n },
+      base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    for (var i = 0; i < L.doors.length; i++) {
+      try {
+        var raw = new Uint8Array(await subtle.decrypt({ name: 'AES-GCM', iv: bytes(L.doors[i].iv) }, kek, bytes(L.doors[i].k)));
+        // за ключом книги — имя тестировщицы: оно уходит в письмо часовому мастеру
+        window.CHASOLIST_DVER = new TextDecoder().decode(raw.slice(32));
+        return await subtle.importKey('raw', raw.slice(0, 32), 'AES-GCM', false, ['decrypt']);
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  async function unseal(key, file) {
+    var r = await fetch(file + '?v=' + L.v);
+    if (!r.ok) throw new Error(file);
+    var u = bytes((await r.text()).trim());
+    return new TextDecoder().decode(await subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, key, u.slice(12)));
+  }
+
+  async function enter(word) {
+    var key = await bookKey(word);
+    if (!key) return false;
+    var parts = await Promise.all([unseal(key, 'book.txt'), unseal(key, 'book-style.txt')]);
+    var style = document.createElement('style');
+    style.textContent = parts[1];
+    document.head.appendChild(style);
+    var app = document.createElement('script');
+    app.type = 'module';
+    app.textContent = parts[0];
+    document.body.appendChild(app);
+    remember(word);
+    door.classList.add('is-gone');
+    setTimeout(function () { door.remove(); }, 800);
+    return true;
+  }
+
+  function ask(text) {
+    door.classList.remove('is-waiting');
+    button.disabled = false;
+    miss.textContent = text || '';
+    if (text) {
+      door.classList.remove('is-miss');
+      void door.offsetWidth;
+      door.classList.add('is-miss');
+    }
+  }
+
+  async function tryWord(word, quiet) {
+    button.disabled = true;
+    miss.textContent = '';
+    try {
+      if (await enter(word)) return;
+      if (quiet) { remember(''); ask(''); } else ask('Этот ключ не подходит');
+    } catch (e) {
+      ask('Не получилось открыть — обнови страницу');
+    }
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (norm(input.value)) tryWord(input.value, false);
+  });
+
+  if (!subtle) { ask('Этот браузер не умеет открывать часолист'); button.disabled = true; return; }
+
+  // личная ссылка …/?dver=ключ: ключ сразу убирается из адреса
+  var word = '';
+  try {
+    var url = new URL(location.href);
+    word = url.searchParams.get('dver') || '';
+    if (word) { url.searchParams.delete('dver'); history.replaceState(history.state, '', url.pathname + url.search + url.hash); }
+  } catch (e) {}
+  word = word || stored();
+  if (word) { door.classList.add('is-waiting'); tryWord(word, true); }
+  else input.focus();
+})();
+</script>
+</body>
+</html>
