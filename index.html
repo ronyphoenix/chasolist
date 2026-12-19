@@ -64,7 +64,7 @@
 </div>
 <script>
 (function () {
-  var L = {"salt":"tK7GgRLakVVQPolmxbTuHQ==","n":250000,"v":"faa71c26","doors":[{"iv":"eCtYBBcAPwSSQHSh","k":"c3CJU7PJHN7RhDLaiXzVP+n2KwZ/jcWqsd79WCFNVHYSZ+OD+2FGdSN3sOWwMN1O4Ja4iVeQ2OU="}]};
+  var L = {"salt":"skVqhx6jqERKwVojhQ3U0A==","n":250000,"v":"76b35a3d","z":1,"doors":[{"iv":"huzQ5rtncNrT1zSR","k":"1I+sBc3c4HP+/2zy/MhT3BNzCCMUpS7zsayQdSIW7Y3qGiScfufe1PPjAiLk5SmWND1OgYJ3pWo="}]};
   var STORE = 'chasolist.dver';
   var door = document.getElementById('dver');
   var form = door.querySelector('form');
@@ -93,17 +93,21 @@
     return null;
   }
 
-  async function unseal(key, file) {
-    var r = await fetch(file + '?v=' + L.v);
-    if (!r.ok) throw new Error(file);
+  // книга сжата до шифрования; где не умеют разжимать — несжатая копия *-full.txt
+  var unzip = L.z && typeof DecompressionStream === 'function';
+  async function unseal(key, name) {
+    var r = await fetch(name + (L.z && !unzip ? '-full' : '') + '.txt?v=' + L.v);
+    if (!r.ok) throw new Error(name);
     var u = bytes((await r.text()).trim());
-    return new TextDecoder().decode(await subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, key, u.slice(12)));
+    var plain = await subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, key, u.slice(12));
+    if (!unzip) return new TextDecoder().decode(plain);
+    return await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
   }
 
   async function enter(word) {
     var key = await bookKey(word);
     if (!key) return false;
-    var parts = await Promise.all([unseal(key, 'book.txt'), unseal(key, 'book-style.txt')]);
+    var parts = await Promise.all([unseal(key, 'book'), unseal(key, 'book-style')]);
     var style = document.createElement('style');
     style.textContent = parts[1];
     document.head.appendChild(style);
