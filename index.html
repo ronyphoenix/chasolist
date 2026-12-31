@@ -7,8 +7,6 @@
 <meta name="description" content="Твой собственный часолист: выбери оформление, общайся с друзьями и участвуй в фандомных событиях. Пока в процессе разработки — не пропусти новые функции!">
 <meta name="author" content="Рони Феникс (@chasotrep)">
 <meta name="theme-color" content="#170d22">
-<!-- пока сайт не готов к запуску — не показываться в поисковиках (решение Рони, 2 декабря); убрать при запуске -->
-<meta name="robots" content="noindex, nofollow">
 <!-- превью ссылки в Телеграме и соцсетях. Картинке нужен полный адрес: при сборке с SITE_URL
      (например, SITE_URL=https://…/ npm run build) build.mjs допишет его сам -->
 <meta property="og:url" content="https://ronyphoenix.github.io/chasolist/">
@@ -27,142 +25,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Kurale&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
 <div id="root"></div>
-<style>
-#dver{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:24px;
-  background:radial-gradient(120% 80% at 50% 38%,#3b1d57 0%,#261433 45%,#170d22 100%);color:#ecdfc4;
-  font-family:'EB Garamond',Georgia,'Times New Roman',serif;transition:opacity .7s ease}
-#dver.is-gone{opacity:0;pointer-events:none}
-#dver,#dver *{box-sizing:border-box}
-#dver form{display:flex;flex-direction:column;align-items:center;gap:18px;width:min(320px,100%);text-align:center}
-#dver svg{width:76px;height:76px;filter:drop-shadow(0 0 14px rgba(217,178,92,.35))}
-#dver h1{margin:0;font:700 max(34px,min(9vw,46px))/1 'Cormorant SC',Georgia,serif;letter-spacing:.06em;color:#d9b25c}
-#dver .fields{display:flex;flex-direction:column;gap:12px;width:100%;transition:opacity .4s ease}
-#dver.is-waiting .fields{opacity:0;pointer-events:none}
-#dver input{width:100%;padding:11px 14px;border:1px solid rgba(217,178,92,.45);border-radius:12px;background:rgba(23,13,34,.55);
-  color:#efe3c6;font:400 18px/1.3 'EB Garamond',Georgia,serif;text-align:center;outline:none}
-#dver input::placeholder{color:#ab97bd}
-#dver input:focus{border-color:#d9b25c;box-shadow:0 0 0 3px rgba(217,178,92,.18)}
-#dver button{padding:10px 18px;border:1px solid #d9b25c;border-radius:12px;background:linear-gradient(#e6c477,#b98d3e);
-  color:#261433;font:400 18px/1.2 'Kurale',Georgia,serif;cursor:pointer}
-#dver button:disabled{opacity:.6;cursor:default}
-#dver .miss{min-height:1.3em;margin:0;color:#e9a0a6;font-size:16px}
-#dver.is-miss input{animation:dver-shake .4s ease}
-@keyframes dver-shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
-@media (prefers-reduced-motion:reduce){#dver,#dver .fields{transition:none}#dver.is-miss input{animation:none}}
-</style>
-<div id="dver">
-<form autocomplete="off">
-<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="35" fill="none" stroke="#d9b25c" stroke-width="2"/><circle cx="40" cy="40" r="29.5" fill="none" stroke="#d9b25c" stroke-width=".8" stroke-dasharray="1.2 3.4"/><path d="M40 22a8 8 0 0 0-4.2 14.8L33 57h14l-2.8-20.2A8 8 0 0 0 40 22z" fill="#d9b25c"/></svg>
-<h1>Часолист</h1>
-<div class="fields">
-<input name="kluch" type="text" placeholder="Ключ" aria-label="Ключ" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
-<button type="submit">Открыть</button>
-<p class="miss" role="status"></p>
-</div>
-</form>
-</div>
-<script>
-(function () {
-  var L = {"salt":"VqKyu6utyZppUbc77Szy9Q==","n":250000,"v":"0df87ca7","z":1,"doors":[{"iv":"4WLyOFLcgWjc0Vu+","k":"nxFLQQZWaf++AQz/4GH7+da7z/DqK5WsBYumPK/ZlbKZOHHAi8Dvf8AEPoRjlql+RRa7fwmg+/DfT7sQINk8IwhRPtByGvS+cPcZ"},{"iv":"Mc3j3Vr7GbI8nJUi","k":"MkHuItRw06gfJPdFN7EDlFJQ1r27pxuYm29viFIrB2fJAwLI3ZXiuRb/oV74pP741Fz4PSXlb7c="},{"iv":"BudBWLpWW6LAOPYW","k":"7jY3IK76Y/0zEZNw9jITA/8Ej+rZu33GUxevNXuRqD39O7ULpzvazskpcpBKXA75aUUk/l0dTYdYjI1DH57O/AlunRcrsksrNA=="},{"iv":"OGbcfj5Nj6iOfBGk","k":"5Biwo/LuclCog67hLyot77DzhpoW/dDi+EiloyvNsx71sxtTMeXprk1CqtmbSSC4u/e+YcPKCKmJ6g6URcGwuuTmOlRudtNppaiD2vUfpOMDF5wcWUZt0m6SbQ=="},{"iv":"Lxczu5XDb+PavfOG","k":"pR+r42x2td9BUqeKrZSYfMGlJD1Tu8fALR9IIPxeJo3/f4Bo8Lmrbk4he3vVRCNAGJM0miGDm9jgcmv0b382rDZ4hDUH3Q=="},{"iv":"Sva9tGnAHjhmaI/D","k":"8bVabgh0W+mFL7eI5ad67nzdRRGUVIpqduCtv681v4ddJgPHjLkPGvDpldPwSIuQtVgToH2pnz6MoV/nTmvD7eCDhNzwLA=="},{"iv":"tvyuqeVxH0UKJyhR","k":"bmYY5+E/mVn7OBUC8qVrPo9nQge9zI2G/xekF7XuWc/QE6i4eRur4YDYke9AAoBKfeJPNXheEXWg/wAJUeo="},{"iv":"aVwMKlbLPmD/ToFe","k":"TXp4Kxf3QkDOOGsxOV0sNl9Muqz/A8omhJsJasipvKF8X97bbsPrBQwv4gup0EtdbYAROOFGvFFwjy60TXYCDu+Dp3FBm50="},{"iv":"v+w7k45qrb7dGF+j","k":"j8b17krRWZ+bYkBQpL5IH0KQLBIRKYhzi+MMoUN22h0mR1d7YASxluKjWnYRX56Re09LKtfgb+pMXyoXLlwCvQ1kTxutZ92zefeMKAhdvTcOkIY="},{"iv":"dcyhHXZnNIpR2veM","k":"ni11h44BBkHuCB9JHgp9A/Do22/AEQN+KS476vpYnWPMZhmC3tyhGNQvR2wW/Ns5dKvfk2jg9X/8XZDNpa5ZTQEQ2QI="},{"iv":"Ag+TnBmsjU6Xz7eK","k":"EaGKXSNOWlDoUNnHNwGSw3nOpSdcg1ToLolMpkqDBdCzpWL007i1Wdibh/6XEb22rM89hSn01Nx7VhHMbpaShCzecnEQXYuFvV1NA2f0j4Y="},{"iv":"R5ip9tcgeLWhWQYy","k":"NRmw2/PfKAML0Xq1OgnT7G8meQjbtFW3YFbZ1jhFpz1/qYXXoSSCAeKBEniWtxRm18SE/F0dwjVa4yyFfY8eKk1Dr44VJa1E0f0hBw1IwA=="},{"iv":"srJp1F9G/LOB5rpZ","k":"7EUlT4ZcHlpXmExpwWiA7uYGjbnn67ZiSfwaBzFam3Z22J7oJnVgvkUM2y0lFiePWrcXVhIp7lnuZ0aGQuPIYUxC2kJPK8DUvA=="},{"iv":"A2MBp/khaH0RyNBt","k":"nAYc8VR23+NwKnXgzK6XYBxvcZCZE3eJ2U/jGnzP0EHKA2mB0ASp0opW2URr5Sikt8rOL4TskTJ0exCFJJpC5+6+zTk="},{"iv":"sljWYHcUFXxUtg9p","k":"ceWrBrH4elWM4mt6Z6IMspZZ5DA/z8YhH0GXp9ukD5JgdqTeHayigSAnva88lM9Aa6k0NxEKMNLtSBN5wb/sPNmZKvBJGQ=="},{"iv":"iNS4206rPx8xO/Uj","k":"G+8NsYGTCg2HZ13MXyXe6OPu4u6mufKuW3pPaumtFJS/S2XIiuhOULSPUAOMayo6jm8PRfx7bL9ZhnWuhyAb9f5l9r6KEwe2uWe+Cg=="},{"iv":"Um9ZHXeFYQFlHrZc","k":"Iv8Syh73rmVZ1W8DAM+incC9Cs3p7O3vEWf4HuguzYVZGOG19a4CJmPutnkiB9E+CeIWSrtaypEL1I/cxP6CMfCB+sGT"},{"iv":"4YlMfRuZn1RkfRa/","k":"ufXWJoEIcq7DTDJjn0TwwQyfZQRD+f/ldzWAQq95ne2bxAJGgzyw7CblXpK3eG3NxLwDJqg+w/kGZUBBzmCY0D0wr52pEQFKg60="},{"iv":"PALrShafFdjTkm0p","k":"omYIVMXNKc81uhmDZOooTj0WsmWMM0aQZkwfKrqPgp6qG+HOGwe0GhPck/OUFG4X2b5PIK1qT3bD14g3YhZVHDvFEjg="},{"iv":"ytFjxbqPIX57oHAe","k":"lvtsUcq3hN2F4W4X1N9MzW1WAqKmuXS9V/PApFfO2NqAZ8X0FbHcrXrExe1QLalO2dWhHOAyTvtNcSlXQu7pisNaxthS6h4="},{"iv":"RCPIWuhVmwZTif7O","k":"S5AJOea2XgH0JqkOHCWB7x19m/aTHRLwRKYR/XakXIuNt69BTtXjzCgg3YIMzMB2leWFeX9m9dp99weneXO1sk1vBwCcQgcecWCnUMA//OU+"},{"iv":"onEHYxojxdwRg/6m","k":"y+I+N0bcHvb4lSCJTspC7XlsDdu7RlAfX63UybKViqYq3S+D8dQZ99bYeyS0RKhp5Q0/VkRYNFHttebonuR1qSo="},{"iv":"e+xPbOdCjOn4EGp8","k":"HVCUdfRIMRmH0RGoJiAoxb7PYcSLoTrHH4CgCW/60JjI/1vD5g4p2AME7Qos0eI/MHg1G537iax/Y1ftgpGbtBT/1Q4="},{"iv":"TrhvA4WpHSYP+t5z","k":"5L6PEOE84jv/fTxyuxSyLRMYAhXAcGD+mWENrytTNQ4FfDs3423LOy6wZF4SfXBDjvytF0Kk06X+z4zy1FmDjBtqy0CeNg=="}]};
-  var STORE = 'chasolist.dver';
-  var door = document.getElementById('dver');
-  var form = door.querySelector('form');
-  var input = form.querySelector('input');
-  var button = form.querySelector('button');
-  var miss = form.querySelector('.miss');
-  var subtle = window.crypto && window.crypto.subtle;
-
-  function bytes(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
-  function norm(w) { return String(w || '').toLowerCase().replace(/ё/g, 'е').replace(/[^\p{L}\p{N}]+/gu, ''); }
-  function remember(w) { try { if (w) localStorage.setItem(STORE, w); else localStorage.removeItem(STORE); } catch (e) {} }
-  function stored() { try { return localStorage.getItem(STORE) || ''; } catch (e) { return ''; } }
-
-  async function bookKey(word) {
-    var base = await subtle.importKey('raw', new TextEncoder().encode(norm(word)), 'PBKDF2', false, ['deriveKey']);
-    var kek = await subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes(L.salt), iterations: L.n },
-      base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-    for (var i = 0; i < L.doors.length; i++) {
-      try {
-        var raw = new Uint8Array(await subtle.decrypt({ name: 'AES-GCM', iv: bytes(L.doors[i].iv) }, kek, bytes(L.doors[i].k)));
-        // за ключом книги — имя тестировщицы: оно уходит в письмо часовому мастеру
-        window.CHASOLIST_DVER = new TextDecoder().decode(raw.slice(32));
-        return await subtle.importKey('raw', raw.slice(0, 32), 'AES-GCM', false, ['decrypt']);
-      } catch (e) {}
-    }
-    return null;
-  }
-
-  // книга сжата до шифрования; где не умеют разжимать — несжатая копия *-full.txt
-  var unzip = L.z && typeof DecompressionStream === 'function';
-  async function unseal(key, name) {
-    var r = await fetch(name + (L.z && !unzip ? '-full' : '') + '.txt?v=' + L.v);
-    if (!r.ok) throw new Error(name);
-    var u = bytes((await r.text()).trim());
-    var plain = await subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, key, u.slice(12));
-    if (!unzip) return new TextDecoder().decode(plain);
-    return await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
-  }
-
-  async function enter(word) {
-    var key = await bookKey(word);
-    if (!key) return false;
-    var parts = await Promise.all([unseal(key, 'book'), unseal(key, 'book-style')]);
-    var style = document.createElement('style');
-    style.textContent = parts[1];
-    document.head.appendChild(style);
-    var app = document.createElement('script');
-    app.type = 'module';
-    app.textContent = parts[0];
-    document.body.appendChild(app);
-    remember(word);
-    door.classList.add('is-gone');
-    setTimeout(function () { door.remove(); }, 800);
-    return true;
-  }
-
-  function ask(text) {
-    door.classList.remove('is-waiting');
-    button.disabled = false;
-    miss.textContent = text || '';
-    if (text) {
-      door.classList.remove('is-miss');
-      void door.offsetWidth;
-      door.classList.add('is-miss');
-    }
-  }
-
-  async function tryWord(word, quiet) {
-    button.disabled = true;
-    miss.textContent = '';
-    try {
-      if (await enter(word)) return;
-      if (quiet) { remember(''); ask(''); } else ask('Этот ключ не подходит');
-    } catch (e) {
-      ask('Не получилось открыть — обнови страницу');
-    }
-  }
-
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (norm(input.value)) tryWord(input.value, false);
-  });
-
-  if (!subtle) { ask('Этот браузер не умеет открывать часолист'); button.disabled = true; return; }
-
-  // личная ссылка …/?dver=ключ: ключ сразу убирается из адреса
-  var word = '';
-  try {
-    var url = new URL(location.href);
-    word = url.searchParams.get('dver') || '';
-    if (word) { url.searchParams.delete('dver'); history.replaceState(history.state, '', url.pathname + url.search + url.hash); }
-  } catch (e) {}
-  word = word || stored();
-  if (word) { door.classList.add('is-waiting'); tryWord(word, true); }
-  else input.focus();
-})();
-</script>
+<script type="module" src="app.js"></script>
 </body>
 </html>
